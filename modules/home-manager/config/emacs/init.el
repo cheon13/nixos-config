@@ -321,6 +321,8 @@ distant et la boîte de réception des événements créés à distance.")
       (delete-frame)))
   (add-hook 'org-capture-after-finalize-hook #'my/org-capture-delete-frame))
 
+;;; Script pour la gestion 12WY 
+(load "~/Documents/Cerveau/Aires/Entreprise/Collecto/Trois-Rivières/12wy-capture.el")
 ;;; org-protocol
 ;; C'est `org-protocol' qui installe dans `file-name-handler-alist' le handler
 ;; interceptant les arguments « org-protocol://… » passés à emacsclient. Il
