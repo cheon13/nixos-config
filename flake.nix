@@ -75,6 +75,7 @@
         serveur  = mkHost "serveur";
         portable = mkHost "portable";
         pomme    = mkHost "pomme";
+        athena   = mkHost "athena";
       };
     };
 }
