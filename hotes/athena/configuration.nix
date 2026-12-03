@@ -43,8 +43,20 @@
 
   networking.hostName = "athena";
 
-  # Enable CUPS to print documents.
-  services.printing.enable = true;
+  # CUPS, ouvert au réseau local pour partager la HP avec portable et pomme
+  # (cf. modules/nixos/imprimante-hp-athena.nix). Seule la HP est partagée
+  # (printer-is-shared plus bas) : defaultShared reste à false.
+  #
+  # @LOCAL (sous-réseaux des interfaces locales) et non « 10.0.0.0/24 » :
+  # le socket systemd écoute sur [::]:631, où les clients IPv4 arrivent en
+  # adresses mappées (::ffff:10.0.0.x). CUPS compare celles-ci au masque
+  # IPv4 sans les convertir, et la règle CIDR ne correspond jamais (403).
+  services.printing = {
+    enable = true;
+    listenAddresses = [ "*:631" ];
+    allowFrom = [ "localhost" "@LOCAL" ];
+    openFirewall = true;
+  };
   # pour permettre les imprimantes autodécouvertes (IPP Everywhere)
   services.avahi = {
     enable = true;
@@ -63,7 +75,10 @@
         description = "HP LaserJet M1536dnf MFP";
         deviceUri = "usb://HP/LaserJet%20M1536dnf%20MFP?serial=00CNF8FBRD3H&interface=1";
         model = "drv:///sample.drv/generic.ppd";
-        ppdOptions.PageSize = "Letter";
+        ppdOptions = {
+          PageSize = "Letter";
+          printer-is-shared = "true";
+        };
       }
     ];
     ensureDefaultPrinter = "HP-LaserJet-M1536dnf-MFP";
