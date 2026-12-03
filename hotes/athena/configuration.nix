@@ -52,6 +52,23 @@
     openFirewall = true;
   };
 
+  # Imprimante laser HP branchée en USB sur athena.
+  # Pilote PostScript générique : celui qui fonctionnait déjà sur portable,
+  # sans dépendre de hplip. Le numéro de série dans l'URI désigne cette
+  # imprimante précise, quel que soit le port USB utilisé.
+  hardware.printers = {
+    ensurePrinters = [
+      {
+        name = "HP-LaserJet-M1536dnf-MFP";
+        description = "HP LaserJet M1536dnf MFP";
+        deviceUri = "usb://HP/LaserJet%20M1536dnf%20MFP?serial=00CNF8FBRD3H&interface=1";
+        model = "drv:///sample.drv/generic.ppd";
+        ppdOptions.PageSize = "Letter";
+      }
+    ];
+    ensureDefaultPrinter = "HP-LaserJet-M1536dnf-MFP";
+  };
+
   environment.systemPackages = with pkgs; [
     # compilation de slstatus propre à athena
     (slstatus.overrideAttrs (oldAttrs: rec {
