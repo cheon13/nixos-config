@@ -45,11 +45,12 @@
     10.0.0.203 tablette
     10.0.0.204 pomme
     10.0.0.205 mammouth
+    10.0.0.206 athena
   '';
 
   # Setting environment Variables for all users
   #
-  # SOURCE UNIQUE de l'éditeur par défaut pour les 3 machines.
+  # SOURCE UNIQUE de l'éditeur par défaut pour toutes les machines.
   # `-t` ouvre un frame dans le terminal courant ; `-a emacs` démarre un Emacs
   # autonome si le daemon n'est pas (encore) disponible.
   # Ne PAS redéfinir EDITOR côté Home Manager : `services.emacs.defaultEditor`
@@ -66,6 +67,7 @@
     alias portable='ssh portable'
     alias serveur='ssh serveur'
     alias pomme='ssh pomme'
+    alias athena='ssh athena'
   '';
 
   # Enabling bluetooth
@@ -146,11 +148,11 @@
     #
     # Ces clés sont l'unique source d'autorisation : sshd lit aussi
     # ~/.ssh/authorized_keys (cf. AuthorizedKeysFile), mais ce fichier
-    # n'existe sur aucune des 3 machines — à garder ainsi pour que le
+    # n'existe sur aucune des machines — à garder ainsi pour que le
     # dépôt reste seul maître des accès.
     #
-    # Ce module étant partagé par les 3 hôtes, déclarer les 3 clés donne un
-    # maillage complet : chaque machine peut joindre les deux autres. Chacune
+    # Ce module étant partagé par tous les hôtes, déclarer toutes les clés
+    # donne un maillage complet : chaque machine peut joindre les autres. Chacune
     # s'autorise aussi elle-même — sans effet en pratique.
     #
     # Le commentaire en fin de clé est celui choisi à la génération et ne
@@ -168,6 +170,8 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICCUrVLH7ZxQxfnmvP087aBW12XPk9KCxXf9O28z5SgX cheon@serveur"
       # pomme — ~/.ssh/id_ed25519.pub
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIlRRsdzo3u1PseY7UGiPtie4TYBM8cH8nHhA1Y/neGt cheon.cv@gmail.com"
+      # athena — ~/.ssh/id_ed25519.pub (générée sans commentaire)
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINEFvcugo29W+1yJpyLyUWW5PVUB1oo1HjWMFf9jTubh"
     ];
 
     extraGroups = [

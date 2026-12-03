@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Contexte
 
-Configuration NixOS déclarative pour 3 machines : `portable`, `serveur`, `pomme`. Géré avec Nix Flakes, Home Manager, SOPS-nix et Nixvim. La langue de travail est le **français** (commentaires, documentation, messages de commit).
+Configuration NixOS déclarative pour 4 machines : `portable`, `serveur`, `pomme`, `athena`. Géré avec Nix Flakes, Home Manager, SOPS-nix et Nixvim. La langue de travail est le **français** (commentaires, documentation, messages de commit).
 
 ## Commandes
 
@@ -19,6 +19,7 @@ sudo nixos-rebuild switch --flake ~/.dotfiles
 sudo nixos-rebuild switch --flake .#portable
 sudo nixos-rebuild switch --flake .#serveur
 sudo nixos-rebuild switch --flake .#pomme
+sudo nixos-rebuild switch --flake .#athena
 
 # Déployer à distance
 # --ask-sudo-password est requis depuis nixos-rebuild-ng (réécriture Python,
@@ -27,6 +28,7 @@ sudo nixos-rebuild switch --flake .#pomme
 # read the password ».
 nixos-rebuild switch --flake .#serveur --target-host cheon@serveur --sudo --ask-sudo-password
 nixos-rebuild switch --flake .#pomme --target-host cheon@pomme --sudo --ask-sudo-password
+nixos-rebuild switch --flake .#athena --target-host cheon@athena --sudo --ask-sudo-password
 
 # Après TOUT déploiement distant : init.el est un lien hors-store vers le dépôt
 # de la machine cible, que --target-host ne met pas à jour. Sans ces deux
@@ -45,7 +47,7 @@ nixos-rebuild build --flake .#portable
 ## Architecture
 
 ```
-flake.nix                  # Point d'entrée : définit les 3 nixosConfigurations
+flake.nix                  # Point d'entrée : définit les 4 nixosConfigurations
 hotes/<machine>/
   configuration.nix        # Config système NixOS de la machine
   home.nix                 # Config utilisateur Home Manager

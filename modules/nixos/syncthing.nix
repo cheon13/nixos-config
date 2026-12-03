@@ -32,13 +32,14 @@
         "serveur" = { id = "ZXIDF7N-OYKKYUC-XV4MJEB-TT5G7TL-Q32AGSN-PE3GQJ6-3QYZQIJ-3646AQU"; };
         "phone" = { id = "WNJ5NHU-FCEJGLJ-TBESUFK-XPMKGBN-H225KSH-JZB7XB5-FGAQUWH-4WXIVQF"; };
         "pomme" = { id = "MPXHJEW-S2FFUMH-DDHBTUQ-7XASW3S-RBJ3ZOE-QVR3CWG-QEW2FEB-4CRLBAE"; };
+        "athena" = { id = "5TXDTI4-VNRL6TK-REBFB6T-6FWZ2MC-7JHQL3R-52LCS4G-BCVW3PZ-GA75QA6"; };
       };
 
       settings.folders = {
         "Cerveau" = { 
           id = "mbh3e-b0zp2";
           path = "/home/cheon/Documents/Cerveau"; 
-          devices = [ "portable" "serveur" "phone" "pomme" ]; 
+          devices = [ "portable" "serveur" "phone" "pomme" "athena" ]; 
           versioning = { 
             type = "simple"; 
             params = { 
