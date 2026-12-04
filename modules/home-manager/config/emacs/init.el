@@ -77,6 +77,16 @@ distant et la boîte de réception des événements créés à distance.")
                        :background (doom-color 'bg-alt)
                        :foreground (doom-color 'fg-alt)))
 
+;; `load-theme' empile le nouveau thème sur ceux déjà actifs au lieu de
+;; les remplacer. Or deux thèmes empilés peuvent se contredire jusqu'à
+;; former un cycle d'héritage : doom-pine déclare `org-done' héritant
+;; de `org-headline-done', les thèmes modus l'inverse. L'affichage
+;; remonte alors la chaîne sans fin, dans une boucle C (face_inherited_attr)
+;; insensible à C-g : Emacs gèle à 100 % CPU et seul un kill le libère.
+;; On désactive donc les thèmes actifs avant d'en charger un autre.
+(advice-add 'load-theme :before
+            (lambda (&rest _) (mapc #'disable-theme custom-enabled-themes)))
+
 ;;; which-key
 ;; Affiche les raccourcis disponibles après un préfixe (ex: C-c p montre
 ;; les bindings projectile). Utile avec le nombre grandissant de préfixes.
