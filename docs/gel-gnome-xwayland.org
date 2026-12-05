@@ -92,6 +92,16 @@ gamescope -f -W 2560 -H 1440 -- %command%
 | ~-W~ / ~-H~   | Résolution de sortie (celle de l'écran, à adapter)            |
 | ~-w~ / ~-h~   | Résolution de rendu du jeu ; gamescope agrandit l'image       |
 
+Dans un jeu où l'on vise à la souris, gamescope imbriqué dans GNOME rend
+la souris pratiquement inutilisable : il bascule entre mouvement relatif
+et curseur absolu selon que le jeu cache ou montre son curseur. Il faut
+forcer le mouvement relatif en permanence avec ~--force-grab-cursor~.
+Pour DDNet, la ligne qui fonctionne :
+
+#+begin_example
+gamescope -f --force-grab-cursor -- %command%
+#+end_example
+
 Non vérifié contre ce bug précis : c'est une déduction tirée de
 l'isolation qu'apporte gamescope.
 
@@ -101,6 +111,9 @@ Autres pistes, au cas par cas :
 |-------------------+----------------------------------------+-----------------------------------|
 | Linux natif (SDL) | ~SDL_VIDEODRIVER=wayland %command%~      | Contourne Xwayland complètement   |
 | Windows (Proton)  | ~PROTON_ENABLE_WAYLAND=1 %command%~      | Pilote Wayland expérimental       |
+
+La piste SDL ne fonctionne pas avec DDNet : le jeu ne marche pas avec
+~SDL_VIDEODRIVER=wayland~. Pour lui, s'en tenir à gamescope.
 
 À revérifier après chaque =./mise-a-jour.sh= : la correction viendra par
 une mise à jour de mutter ou de Xwayland.
