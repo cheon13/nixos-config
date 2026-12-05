@@ -13,6 +13,8 @@
   # et les règles udev des manettes.
   programs.steam.enable = true;
 
+  # Sert aussi sous GNOME, à isoler un jeu d'un bug de Xwayland qui fige la
+  # session à sa fermeture : voir docs/gel-gnome-xwayland.org.
   programs.gamescope.enable = true;
 
   # Lutris est empaqueté dans un environnement FHS : les runners Wine/Proton

@@ -1,0 +1,92 @@
+#+TITLE: Gel de GNOME à la fermeture d'un jeu (plantage de Xwayland)
+#+OPTIONS: toc:nil num:nil
+
+À la fermeture d'un jeu, Xwayland peut planter et laisser GNOME Shell
+figé : l'écran ne répond plus, le jeu ne peut plus être fermé. Le bug est
+en amont (Xwayland et mutter), pas dans la configuration ni dans le jeu.
+
+Rédigé à partir d'un cas réel sur =athena= (4 décembre 2026) : test de
+Steam avec DDNet (appid 412220), GNOME 50.5, Xwayland 24.1.13,
+Mesa 26.1.8, GPU AMD intégré (=amdgpu=).
+
+* Symptômes
+
+- Le jeu se fige à la fermeture ; impossible de le quitter ni d'interagir
+  avec le bureau.
+- Pourtant, ni le jeu ni Steam ne tournent plus (=pgrep -af steam= ne
+  renvoie rien).
+- =gnome-shell --mode=user= tourne à ~100 % d'un cœur.
+
+Dans le journal (=journalctl --user=) :
+
+#+begin_example
+gnome-shell: XWAYLAND: wp_linux_drm_syncobj_surface_v1#51: error 4: No Acquire point provided
+gnome-shell: (EE) failed to dispatch Wayland events: Protocol error
+gnome-shell: Connection to xwayland lost
+gnome-shell: X Wayland crashed; attempting to recover
+at-spi2-registryd: Disabling unresponsive app with pid 4311
+#+end_example
+
+Le noyau, lui, ne signale rien (=journalctl -k=) : ce n'est pas un
+plantage du pilote graphique.
+
+* Cause
+
+Deux bugs enchaînés :
+
+1. *Xwayland* envoie une image au compositeur sans le point de
+   synchronisation exigé par le protocole d'/explicit sync/
+   (~linux-drm-syncobj-v1~). Mutter traite cela comme une erreur de
+   protocole et coupe Xwayland ; le jeu et Steam meurent avec lui.
+2. *Mutter* tente de relancer Xwayland, mais reste bloqué dans
+   ~XIfEvent()~ à attendre une réponse du Xwayland déjà mort : GNOME Shell
+   est gelé pour de bon.
+
+Le problème est intermittent et ne dépend ni du jeu ni du GPU : il a été
+signalé avec vkQuake sur AMD et avec une application ordinaire sur Intel.
+Tout programme X11 qui passe par Xwayland (donc tous les jeux Proton et la
+plupart des jeux Linux natifs) peut le déclencher.
+
+Suivi :
+- [[https://bugs.launchpad.net/ubuntu/+source/mutter/+bug/2158513][Ubuntu, bug 2158513]] (cas identique, juin 2026)
+- [[https://bugs.launchpad.net/ubuntu/+source/mutter/+bug/2161835][Ubuntu, bug 2161835]] (doublon, GPU Intel)
+- [[https://gitlab.gnome.org/GNOME/mutter/-/issues/4892][mutter, ticket 4892]] (amont, ouvert à la rédaction)
+
+* Débloquer la session
+
+Tuer le jeu ne suffit pas : il est déjà mort. Il faut tuer GNOME Shell,
+depuis une autre machine par SSH (ou une console texte, =Ctrl+Alt+F3=) :
+
+#+begin_src bash
+kill -9 $(pgrep -f 'gnome-shell --mode=user')
+#+end_src
+
+Sous Wayland, GNOME Shell ne peut pas être relancé seul : la session
+entière se ferme et GDM réapparaît. Les applications graphiques ouvertes
+(Firefox, console…) sont perdues ; le démon Emacs, service systemd, est
+relancé automatiquement.
+
+* Se prémunir
+
+Le plus robuste : lancer le jeu dans gamescope, déjà installé par
+=modules/nixos/jeux.nix=. Il embarque son propre Xwayland ; si celui-ci
+plante, seule la fenêtre gamescope disparaît, le Xwayland de GNOME n'est
+pas touché. Option de lancement Steam (clic droit sur le jeu →
+Propriétés → Options de lancement) :
+
+#+begin_example
+gamescope -f -- %command%
+#+end_example
+
+Non vérifié contre ce bug précis : c'est une déduction tirée de
+l'isolation qu'apporte gamescope.
+
+Autres pistes, au cas par cas :
+
+| Type de jeu       | Option de lancement                    | Remarque                          |
+|-------------------+----------------------------------------+-----------------------------------|
+| Linux natif (SDL) | ~SDL_VIDEODRIVER=wayland %command%~      | Contourne Xwayland complètement   |
+| Windows (Proton)  | ~PROTON_ENABLE_WAYLAND=1 %command%~      | Pilote Wayland expérimental       |
+
+À revérifier après chaque =./mise-a-jour.sh= : la correction viendra par
+une mise à jour de mutter ou de Xwayland.
