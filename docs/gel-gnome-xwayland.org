@@ -72,11 +72,25 @@ Le plus robuste : lancer le jeu dans gamescope, déjà installé par
 =modules/nixos/jeux.nix=. Il embarque son propre Xwayland ; si celui-ci
 plante, seule la fenêtre gamescope disparaît, le Xwayland de GNOME n'est
 pas touché. Option de lancement Steam (clic droit sur le jeu →
-Propriétés → Options de lancement) :
+Propriétés → Général → Options de lancement) :
 
 #+begin_example
-gamescope -f -- %command%
+gamescope -- %command%
 #+end_example
+
+Steam remplace ~%command%~ par la commande du jeu ; le ~--~ sépare les
+options de gamescope de cette commande. Sans option, gamescope ouvre une
+fenêtre de 1280×720. Pour du plein écran à la résolution de l'écran :
+
+#+begin_example
+gamescope -f -W 2560 -H 1440 -- %command%
+#+end_example
+
+| Option        | Effet                                                         |
+|---------------+---------------------------------------------------------------|
+| ~-f~          | Plein écran                                                   |
+| ~-W~ / ~-H~   | Résolution de sortie (celle de l'écran, à adapter)            |
+| ~-w~ / ~-h~   | Résolution de rendu du jeu ; gamescope agrandit l'image       |
 
 Non vérifié contre ce bug précis : c'est une déduction tirée de
 l'isolation qu'apporte gamescope.
