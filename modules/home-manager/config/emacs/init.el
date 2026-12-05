@@ -62,21 +62,26 @@ distant et la boîte de réception des événements créés à distance.")
 ;; collection de thèmes. doom-themes-org-config harmonise la
 ;; fontification native d'org (blocs de code, citations) avec le thème.
 
-(use-package doom-themes
+(use-package hemisu-theme
   :config
-  (load-theme 'doom-pine t)
-  (doom-themes-org-config)
-  ;; Fix contraste mode-line : contrairement à doom-one/modus-vivendi,
-  ;; doom-pine rend la mode-line active moins visible que l'inactive.
-  ;; doom-color va chercher dans la palette du thème chargé, donc la
-  ;; correction reste cohérente avec les teintes de doom-pine.
-  (set-face-attribute 'mode-line nil
-                       :background (doom-color 'green)
-                       :foreground (doom-color 'bg))
-  (set-face-attribute 'mode-line-inactive nil
-                       :background (doom-color 'bg-alt)
-                       :foreground (doom-color 'fg-alt)))
-
+  (load-theme 'hemisu-light t)
+)
+;; 
+;; (use-package doom-themes
+;;   :config
+;;   (load-theme 'doom-pine t)
+;;   (doom-themes-org-config)
+;;   ;; Fix contraste mode-line : contrairement à doom-one/modus-vivendi,
+;;   ;; doom-pine rend la mode-line active moins visible que l'inactive.
+;;   ;; doom-color va chercher dans la palette du thème chargé, donc la
+;;   ;; correction reste cohérente avec les teintes de doom-pine.
+;;   (set-face-attribute 'mode-line nil
+;;                        :background (doom-color 'green)
+;;                        :foreground (doom-color 'bg))
+;;   (set-face-attribute 'mode-line-inactive nil
+;;                        :background (doom-color 'bg-alt)
+;;                        :foreground (doom-color 'fg-alt)))
+;; 
 ;; `load-theme' empile le nouveau thème sur ceux déjà actifs au lieu de
 ;; les remplacer. Or deux thèmes empilés peuvent se contredire jusqu'à
 ;; former un cycle d'héritage : doom-pine déclare `org-done' héritant
@@ -156,8 +161,8 @@ distant et la boîte de réception des événements créés à distance.")
 ;; Deux lignes, comme pour la police : `default-frame-alist' vaut pour les
 ;; cadres créés ensuite (emacsclient), `set-frame-parameter' rattrape le
 ;; cadre initial, créé avant le chargement de ce fichier.
-(set-frame-parameter nil 'alpha-background 90)
-(add-to-list 'default-frame-alist '(alpha-background . 90))
+(set-frame-parameter nil 'alpha-background 100)
+(add-to-list 'default-frame-alist '(alpha-background . 100))
 
 ;; Sauvegardes regroupées dans un sous-répertoire plutôt qu'éparpillées.
 ;; Création automatique des dossiers pour ne pas dépendre d'une étape
