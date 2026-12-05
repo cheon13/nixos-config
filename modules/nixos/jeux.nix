@@ -1,0 +1,21 @@
+# Module NixOS pour les jeux : Steam et Lutris
+#
+# mon-dwl est compilé sans XWayland : le client Steam (X11 seulement) et la
+# plupart des jeux ne peuvent pas s'y afficher directement. Deux façons de jouer :
+#   - depuis la session GNOME, qui fournit XWayland ;
+#   - depuis dwl, à travers gamescope, compositeur imbriqué qui embarque son
+#     propre XWayland :  gamescope -f -- steam   (ou  gamescope -f -- lutris).
+
+{ pkgs, ... }:
+
+{
+  # Active aussi les pilotes graphiques 32 bits (hardware.graphics.enable32Bit)
+  # et les règles udev des manettes.
+  programs.steam.enable = true;
+
+  programs.gamescope.enable = true;
+
+  # Lutris est empaqueté dans un environnement FHS : les runners Wine/Proton
+  # qu'il télécharge lui-même fonctionnent sans adaptation.
+  environment.systemPackages = [ pkgs.lutris ];
+}
