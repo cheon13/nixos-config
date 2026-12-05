@@ -1,0 +1,74 @@
+#+TITLE: Installer Rocket League (Epic Games) avec Lutris
+#+OPTIONS: toc:nil num:nil
+
+Rocket League n'est plus vendu sur Steam : il s'obtient, gratuitement, sur
+l'Epic Games Store. Sous Linux, on l'installe à travers le lanceur Epic,
+lui-même installé dans un préfixe Wine par Lutris (=modules/nixos/jeux.nix=).
+
+Rédigé à partir de l'installation sur =athena= (5 décembre 2026),
+Lutris 0.5.22, session GNOME.
+
+* Installation
+
+1. Dans Lutris, chercher « Rocket League » et choisir le script
+   « Epic Games ». Garder le dossier proposé, =~/Games/rocket-league=.
+2. Le script installe *seulement le lanceur Epic*, pas le jeu.
+3. Corriger le chemin du lanceur (voir ci-dessous), sinon Lutris refuse
+   de le démarrer.
+4. Lancer « Rocket League » dans Lutris : c'est le lanceur Epic qui
+   s'ouvre. Il se met à jour au premier démarrage.
+5. Se connecter au compte Epic, puis dans la boutique : « Obtenir » sur
+   Rocket League, et l'installer dans le dossier proposé par défaut (dans
+   le préfixe Wine, pour que Lutris le retrouve). Environ 25 Go.
+
+* Le script cherche le lanceur au mauvais endroit
+
+Au premier lancement, Lutris échoue :
+
+#+begin_example
+lutris.exceptions.MissingGameExecutableError: Le fichier /home/cheon/Games/rocket-league/drive_c/Program Files (x86)/Epic Games/Launcher/Portal/Binaries/Win32/EpicGamesLauncher.exe n'a pas pu être trouvé
+#+end_example
+
+Le script date du lanceur Epic 32 bits. Le lanceur actuel est 64 bits et
+s'installe ailleurs :
+
+| Attendu par le script                                       | Emplacement réel                                     |
+|-------------------------------------------------------------+------------------------------------------------------|
+| =Program Files (x86)/Epic Games/Launcher/Portal/Binaries/Win32/= | =Program Files/Epic Games/Launcher/Portal/Binaries/Win64/= |
+
+L'installation a donc réussi ; il suffit de corriger l'exécutable du jeu,
+*Lutris fermé* (sinon il peut réécrire la fiche), dans
+=~/.local/share/lutris/games/rocket-league-epic-games-*.yml= :
+
+#+begin_src yaml
+game:
+  exe: drive_c/Program Files/Epic Games/Launcher/Portal/Binaries/Win64/EpicGamesLauncher.exe
+#+end_src
+
+Ou, dans Lutris : clic droit → Configurer → Options du jeu → Exécutable.
+
+* « Compiling shaders »
+
+Le script définit ~DXVK_HUD=compiler~ : un texte « compiling shaders »
+s'affiche en surimpression pendant que DXVK compile des shaders. C'est
+normal, y compris dans le lanceur Epic, qui en compile de nouveaux à
+chaque page affichée pour la première fois. Le cache les garde : le texte
+se fait plus rare ensuite. Pour le retirer : Configurer → Options
+système → Variables d'environnement, supprimer ~DXVK_HUD~.
+
+* Sous GNOME
+
+Le jeu passe par le Xwayland de GNOME et s'expose donc au gel décrit dans
+=docs/gel-gnome-xwayland.org=. Si cela se produit, activer gamescope pour
+ce jeu : Configurer → Options système → Gamescope.
+
+* Si le lanceur Epic pose problème
+
+Le lanceur Epic est lourd et capricieux sous Wine (fenêtre noire ou
+vide). Alternative : Heroic Games Launcher, qui se connecte au compte Epic
+et installe les jeux sans le lanceur officiel. Non essayé ici.
+
+* À vérifier
+
+Le premier lancement du jeu n'a pas encore été fait à la rédaction : son
+fonctionnement sous Wine (notamment l'anti-triche) reste à confirmer.

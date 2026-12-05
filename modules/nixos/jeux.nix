@@ -19,5 +19,6 @@
 
   # Lutris est empaqueté dans un environnement FHS : les runners Wine/Proton
   # qu'il télécharge lui-même fonctionnent sans adaptation.
+  # Exemple d'installation (Epic Games) : docs/rocket-league.org.
   environment.systemPackages = [ pkgs.lutris ];
 }
