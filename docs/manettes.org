@@ -1,0 +1,41 @@
+#+TITLE: Manettes PlayStation
+#+OPTIONS: toc:nil num:nil
+
+Les manettes PS4 (DualShock 4) et PS5 (DualSense, y compris Edge)
+fonctionnent sans configuration supplémentaire : le noyau Linux les gère
+directement (pilote ~hid-playstation~), et la configuration fournit le
+reste.
+
+| Besoin                   | Fourni par                                               |
+|--------------------------+----------------------------------------------------------|
+| Accès à la manette (udev) | ~programs.steam.enable~, dans =modules/nixos/jeux.nix=   |
+| Bluetooth                | ~hardware.bluetooth.enable~, dans =modules/nixos/default.nix= |
+
+Valable pour toute machine qui importe ces deux modules (=athena=,
+notamment).
+
+* Branchement
+
+** USB
+
+Brancher la manette : elle fonctionne immédiatement.
+
+** Bluetooth
+
+1. Mettre la manette en mode appairage : maintenir *PS + Share* (PS4) ou
+   *PS + Create* (PS5) jusqu'à ce que le voyant clignote rapidement.
+2. L'appairer dans Paramètres GNOME → Bluetooth.
+
+* Dans les jeux
+
+- *Steam* : Steam Input reconnaît les manettes PlayStation (symboles des
+  boutons, pavé tactile, vibrations). Réglages : Paramètres → Manette.
+- *Lutris / Epic* (ex. Rocket League, voir =docs/rocket-league.org=) :
+  Wine transmet la manette au jeu ; Rocket League gère nativement les
+  manettes PlayStation. Non vérifié à la rédaction.
+
+* Limite
+
+En Bluetooth, les fonctions propres à la DualSense (gâchettes adaptatives
+notamment) ne marchent souvent pas, ou seulement en partie. La manette
+elle-même fonctionne normalement.

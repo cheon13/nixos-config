@@ -10,7 +10,7 @@
 
 {
   # Active aussi les pilotes graphiques 32 bits (hardware.graphics.enable32Bit)
-  # et les règles udev des manettes.
+  # et les règles udev des manettes (PlayStation : docs/manettes.org).
   programs.steam.enable = true;
 
   # Sert aussi sous GNOME, à isoler un jeu d'un bug de Xwayland qui fige la
