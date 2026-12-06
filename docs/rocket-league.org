@@ -61,8 +61,8 @@ game:
 #+end_src
 
 Le jeu, lui, n'est pas touché : il reste dans
-=drive_c/users/steamuser/Epic Games/rocketleague=. Non vérifié à la
-rédaction : relancer depuis ce nouveau chemin.
+=drive_c/users/steamuser/Epic Games/rocketleague=, et démarre de nouveau
+depuis ce chemin (vérifié le 5 décembre 2026).
 
 * « Compiling shaders »
 
@@ -99,9 +99,3 @@ Si les jeux Epic se multiplient, ou si le lanceur redevient capricieux
 Launcher. Il se connecte au compte Epic, installe chaque jeu dans son
 propre préfixe et le lance directement, sans le lanceur officiel. Coût :
 une ligne de plus dans =modules/nixos/jeux.nix=. Non essayé ici.
-
-* À vérifier
-
-Le jeu a démarré une fois, après l'installation d'Epic Online Services
-proposée par le lanceur. Un lancement régulier, depuis le nouveau chemin
-du lanceur, reste à confirmer.
