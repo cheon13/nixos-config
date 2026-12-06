@@ -38,7 +38,7 @@ s'installe ailleurs :
 
 L'installation a donc réussi ; il suffit de corriger l'exécutable du jeu,
 *Lutris fermé* (sinon il peut réécrire la fiche), dans
-=~/.local/share/lutris/games/rocket-league-epic-games-*.yml= :
+=~/.local/share/lutris/games/rocket-league-*.yml= :
 
 #+begin_src yaml
 game:
