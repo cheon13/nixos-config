@@ -47,6 +47,23 @@ game:
 
 Ou, dans Lutris : clic droit → Configurer → Options du jeu → Exécutable.
 
+* Le lanceur change d'emplacement en se mettant à jour
+
+La première mise à jour du lanceur (le bandeau proposé au démarrage)
+installe une nouvelle version dans le profil de l'utilisateur Wine et
+retire l'ancien exécutable de =Program Files=. Lutris retombe alors sur
+la même erreur ~MissingGameExecutableError~, avec le chemin =Win64=. Le
+nouvel emplacement, à mettre dans la fiche de la même façon :
+
+#+begin_src yaml
+game:
+  exe: drive_c/users/steamuser/AppData/Local/Epic Games/Launcher/EpicGamesLauncher.exe
+#+end_src
+
+Le jeu, lui, n'est pas touché : il reste dans
+=drive_c/users/steamuser/Epic Games/rocketleague=. Non vérifié à la
+rédaction : relancer depuis ce nouveau chemin.
+
 * « Compiling shaders »
 
 Le script définit ~DXVK_HUD=compiler~ : un texte « compiling shaders »
@@ -62,13 +79,29 @@ Le jeu passe par le Xwayland de GNOME et s'expose donc au gel décrit dans
 =docs/gel-gnome-xwayland.org=. Si cela se produit, activer gamescope pour
 ce jeu : Configurer → Options système → Gamescope.
 
-* Si le lanceur Epic pose problème
+* Installer d'autres jeux Epic
 
-Le lanceur Epic est lourd et capricieux sous Wine (fenêtre noire ou
-vide). Alternative : Heroic Games Launcher, qui se connecte au compte Epic
-et installe les jeux sans le lanceur officiel. Non essayé ici.
+*Ne pas passer par la source « Epic Games Store » de Lutris* (barre
+latérale). Elle installe son propre lanceur Epic dans un préfixe à part,
+=~/Games/epic-games-store=, qui ne voit pas les jeux déjà installés :
+lancer Rocket League par là redemande d'installer le jeu et Epic Online
+Services.
+
+L'entrée « Rocket League » de Lutris ouvre en réalité le lanceur Epic
+complet (boutique et bibliothèque) : y installer les autres jeux, qui
+iront dans le même préfixe. Rien à réinstaller ni à configurer. La
+renommer « Epic Games » dans Lutris rend la chose plus claire. Limite :
+tous les jeux Epic passent par le lanceur et partagent les mêmes
+réglages Wine, ce qui pose rarement problème.
+
+Si les jeux Epic se multiplient, ou si le lanceur redevient capricieux
+(fenêtre noire ou vide, mises à jour qui le déplacent) : Heroic Games
+Launcher. Il se connecte au compte Epic, installe chaque jeu dans son
+propre préfixe et le lance directement, sans le lanceur officiel. Coût :
+une ligne de plus dans =modules/nixos/jeux.nix=. Non essayé ici.
 
 * À vérifier
 
-Le premier lancement du jeu n'a pas encore été fait à la rédaction : son
-fonctionnement sous Wine (notamment l'anti-triche) reste à confirmer.
+Le jeu a démarré une fois, après l'installation d'Epic Online Services
+proposée par le lanceur. Un lancement régulier, depuis le nouveau chemin
+du lanceur, reste à confirmer.
