@@ -19,7 +19,12 @@
         description = "HP LaserJet M1536dnf MFP (athena)";
         deviceUri = "ipp://athena:631/printers/HP-LaserJet-M1536dnf-MFP";
         model = "drv:///sample.drv/generic.ppd";
-        ppdOptions.PageSize = "Letter";
+        # Option1 : l'unité recto-verso du PPD générique, « non installée »
+        # par défaut, ce qui masque l'option Duplex dans les dialogues.
+        ppdOptions = {
+          PageSize = "Letter";
+          Option1 = "True";
+        };
       }
     ];
     ensureDefaultPrinter = "HP-LaserJet-athena";

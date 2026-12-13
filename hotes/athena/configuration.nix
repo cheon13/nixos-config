@@ -78,6 +78,9 @@
         model = "drv:///sample.drv/generic.ppd";
         ppdOptions = {
           PageSize = "Letter";
+          # Unité recto-verso, « non installée » par défaut dans le PPD
+          # générique : sans elle, l'option Duplex est masquée.
+          Option1 = "True";
           printer-is-shared = "true";
         };
       }
