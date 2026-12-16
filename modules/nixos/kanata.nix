@@ -22,8 +22,8 @@
           )
 
           (defvar
-           tap-time 200
-           hold-time 250
+           tap-time 100
+           hold-time 150
           )
 
           (defalias
