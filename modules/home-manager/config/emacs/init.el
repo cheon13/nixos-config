@@ -124,7 +124,8 @@ distant et la boîte de réception des événements créés à distance.")
 (global-set-key (kbd "C-'") 'duplicate-dwim)
 (delete-selection-mode)
 (repeat-mode 1)
-
+(cua-mode 1)
+ 
 ;; Jamais de division « dessous » ; division à droite si la fenêtre fait au moins 100 colonnes
 (setq split-height-threshold nil
       split-width-threshold 100)
