@@ -938,6 +938,7 @@ retour de cette commande."
             (lambda ()
               (display-line-numbers-mode -1)
               (setq-local global-hl-line-mode nil))))
+(setq pdf-misc-print-program-executable (executable-find "lp"))
 
 ;;; Ouverture de fichiers externes
 ;; Rien à régler ici : la table mailcap de la section suivante suffit, et
