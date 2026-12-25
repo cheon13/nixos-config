@@ -1,9 +1,5 @@
 ;;; init.el --- Configuration Emacs vanilla -*- lexical-binding: t; -*-
-;;
-;; Config vanilla construite par étapes en remplacement de Doom Emacs.
-;; Les commentaires expliquent le *pourquoi* des choix, pour pouvoir y
-;; revenir dans 6 mois sans redécouvrir le raisonnement.
-;;
+
 ;; Le réglage du seuil GC vit maintenant dans early-init.el (chargé
 ;; avant ce fichier). Ici, on restaure juste les valeurs normales une
 ;; fois le chargement terminé.
@@ -14,8 +10,6 @@
                   gc-cons-percentage 0.1)))
 
 ;;; Gestion des paquets
-;; package.el natif + use-package, sans straight.el ni elpaca — le choix
-;; le plus simple pour rester proche du vanilla.
 
 (require 'package)
 (setq package-archives
@@ -32,20 +26,11 @@
 (setq use-package-always-ensure t)   ; installe automatiquement si absent
 
 ;;; Fichier de customizations séparé
-;; Sans ça, Emacs écrit automatiquement (via M-x customize-*, ou certains
-;; paquets qui proposent d'enregistrer un réglage) directement dans
-;; init.el, ce qui mélange config écrite à la main et config générée.
-;; Chargé tôt : init.el garde le dernier mot sur tout réglage qui serait
-;; sauvegardé ici par erreur (ex: un thème testé via customize-themes).
 (setq custom-file (locate-user-emacs-file "custom.el"))
 (when (file-exists-p custom-file)
   (load custom-file))
 
 ;;; Accès rapide à index.org
-;; Le lancement "avec index.org" est géré par un raccourci DWL dédié qui
-;; ouvre Emacs directement sur ce fichier. Ici, on garde seulement C-c i
-;; pour y revenir depuis n'importe quel autre buffer/session.
-
 (defvar my/index-file "~/Documents/Cerveau/index.org")
 (global-set-key (kbd "C-c i") (lambda () (interactive) (find-file my/index-file)))
 
@@ -57,16 +42,19 @@
 Chaque fichier y est à la fois la source exportée vers le calendrier
 distant et la boîte de réception des événements créés à distance.")
 
-;;; Thème
-;; doom-themes fonctionne indépendamment du framework Doom — juste une
-;; collection de thèmes. doom-themes-org-config harmonise la
-;; fontification native d'org (blocs de code, citations) avec le thème.
-
+;;; Thèmes
 (use-package hemisu-theme
+  :ensure t
+  ;; :config
+  ;; (load-theme 'hemisu-light t)
+  )
+
+(use-package ef-themes
+  :ensure t
   :config
-  (load-theme 'hemisu-light t)
-)
-;; 
+  (modus-themes-load-theme 'ef-reverie)
+  )
+
 ;; (use-package doom-themes
 ;;   :config
 ;;   (load-theme 'doom-pine t)
@@ -81,7 +69,7 @@ distant et la boîte de réception des événements créés à distance.")
 ;;   (set-face-attribute 'mode-line-inactive nil
 ;;                        :background (doom-color 'bg-alt)
 ;;                        :foreground (doom-color 'fg-alt)))
-;; 
+ 
 ;; `load-theme' empile le nouveau thème sur ceux déjà actifs au lieu de
 ;; les remplacer. Or deux thèmes empilés peuvent se contredire jusqu'à
 ;; former un cycle d'héritage : doom-pine déclare `org-done' héritant
@@ -93,15 +81,10 @@ distant et la boîte de réception des événements créés à distance.")
             (lambda (&rest _) (mapc #'disable-theme custom-enabled-themes)))
 
 ;;; which-key
-;; Affiche les raccourcis disponibles après un préfixe (ex: C-c p montre
-;; les bindings projectile). Utile avec le nombre grandissant de préfixes.
-
 (use-package which-key
   :init (which-key-mode 1))
 
 ;;; Interface de base
-;; Équivalent minimal du module :ui de Doom : pas de barres d'outils, pas
-;; de cloche sonore, numéros de ligne et ligne courante visibles.
 
 (setq inhibit-startup-screen t
       ring-bell-function 'ignore
@@ -133,10 +116,13 @@ distant et la boîte de réception des événements créés à distance.")
 ;; Raccourci pour ouvrir vterm dans un autre fenêtre
 (define-key ctl-x-4-map (kbd "t") #'vterm-other-window)
 
-;; Police : Adwaita Mono à 12pt (chasse fixe — important pour l'alignement
-;; des tableaux org et du code). Ajustement à la volée : C-x C-+, C-x C--.
-(set-face-attribute 'default nil :font "Adwaita Mono-12")
-(add-to-list 'default-frame-alist '(font . "Adwaita Mono-12"))
+;; Police : 
+;; Police avec ligatures
+(set-face-attribute 'default nil :family "JetBrains Mono" :height 120)
+(add-to-list 'default-frame-alist '(font . "JetBrains Mono"))
+;; Police sans ligatures
+;; (set-face-attribute 'default nil :font "Adwaita Mono-12")
+;; (add-to-list 'default-frame-alist '(font . "Adwaita Mono-12"))
 
 ;; Chasse variable, utilisée par la face `variable-pitch' — donc par
 ;; mixed-pitch dans writeroom (voir plus bas), seul endroit où on la
@@ -152,6 +138,17 @@ distant et la boîte de réception des événements créés à distance.")
 ;; police que la face `default' pour que la chasse fixe reste identique
 ;; partout. Pas de taille : elle hérite ainsi du zoom (C-x C-+).
 (set-face-attribute 'fixed-pitch nil :family "Adwaita Mono")
+
+;; Activer les ligatures
+(use-package ligature
+  :ensure t
+  :config
+   (ligature-set-ligatures
+    'prog-mode
+    '("->" "=>" "<-" "<=" ">=" "==" "!=" "===" "!=="
+      "::" ":=" "&&" "||" "|>" "<|" "++" "//" "/*" "*/"
+      "<!--" "-->" "..." ">>=" "=<<"))
+  (global-ligature-mode t))
 
 ;; Transparence du fond du cadre (0 = invisible, 100 = opaque). Ne touche
 ;; que la couleur de fond par défaut : les faces à fond explicite
@@ -350,9 +347,17 @@ distant et la boîte de réception des événements créés à distance.")
 ;; rend la main immédiatement au login, et charge org une seconde plus tard.
 (run-with-idle-timer 1 nil (lambda () (require 'org-protocol)))
 
+;; org-modern: remplace astérisques par des triangles et dessine de plus beaux
+;; tableaux.
+(use-package org-modern
+  :ensure t
+  :hook (org-mode . org-modern-mode)
+  :custom
+  (org-modern-table t))
+
 ;; org-superstar : remplace les astérisques bruts par des glyphes Unicode.
-(use-package org-superstar
-  :hook (org-mode . org-superstar-mode))
+;;(use-package org-superstar
+;;  :hook (org-mode . org-superstar-mode))
 
 ;; Repli visuel des longues lignes aux limites des mots, sans insérer de
 ;; vrais retours à la ligne dans le fichier (comme 'wrap' dans vim).
