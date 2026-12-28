@@ -4,7 +4,7 @@
   documentation = {
     enable = true;
     man.enable = true;
-    man.generateCaches = true;   # man -k / apropos
+    man.cache.enable = true;     # man -k / apropos
     dev.enable = true;           # pages man de développement des paquets
   };
 
