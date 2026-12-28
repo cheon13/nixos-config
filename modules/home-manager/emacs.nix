@@ -86,7 +86,11 @@ in
   #
   # Côté Emacs, org-protocol doit être chargé pour installer son handler
   # dans file-name-handler-alist : cf. init.el, section Org-mode.
-  home.packages = [ orgProtocolCapture ];
+  #
+  # alsa-utils fournit aplay, utilisé seulement par Emacs pour jouer des
+  # sons. Il passe par PipeWire (services.pipewire.alsa, cf.
+  # modules/nixos/default.nix).
+  home.packages = [ orgProtocolCapture pkgs.alsa-utils ];
 
   xdg.desktopEntries.org-protocol = {
     name = "org-protocol";
