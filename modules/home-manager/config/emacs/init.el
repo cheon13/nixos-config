@@ -119,8 +119,8 @@ distant et la boîte de réception des événements créés à distance.")
 
 ;; Police : 
 ;; Police avec ligatures
-(set-face-attribute 'default nil :family "JetBrains Mono" :height 120)
-(add-to-list 'default-frame-alist '(font . "JetBrains Mono"))
+(set-face-attribute 'default nil :family "JetBrainsMono Nerd Font" :height 120)
+(add-to-list 'default-frame-alist '(font . "JetBrainsMono Nerd Font"))
 ;; Police sans ligatures
 ;; (set-face-attribute 'default nil :font "Adwaita Mono-12")
 ;; (add-to-list 'default-frame-alist '(font . "Adwaita Mono-12"))
