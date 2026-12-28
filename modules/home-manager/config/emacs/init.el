@@ -39,7 +39,7 @@
 ;; org-agenda-files en a besoin avant elle.
 (defvar my/calendriers-directory "~/Documents/Cerveau/Calendriers/"
   "Dossier des fichiers de calendrier.
-Chaque fichier y est à la fois la source exportée vers le calendrier
+ Chaque fichier y est à la fois la source exportée vers le calendrier
 distant et la boîte de réception des événements créés à distance.")
 
 ;;; Thèmes
@@ -88,6 +88,7 @@ distant et la boîte de réception des événements créés à distance.")
 
 (setq inhibit-startup-screen t
       ring-bell-function 'ignore
+      setq org-clock-sound "~/Documents/Cerveau/bell.wav"
       use-short-answers t            ; y/n au lieu de yes/no
       delete-by-moving-to-trash t    ; déplace vers la corbeille plutôt que suppression définitive
       ;; init.el est un symlink vers le dépôt ~/.dotfiles (géré par
