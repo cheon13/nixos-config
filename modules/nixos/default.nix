@@ -76,7 +76,7 @@
   hardware.keyboard.zsa.enable = true;
 
   hardware.logitech.wireless.enable = true;
-  hardware.logitech.wireless.enableGraphical = true;
+  programs.solaar.enable = true;
 
   hardware.sane.enable = true; # enables support for SANE scanners
   hardware.sane.extraBackends = [ pkgs.hplipWithPlugin ];
@@ -212,7 +212,6 @@
     dmenu
     dmenu-wayland # pour permettre d'utiliser dmenu et passmenu dans wayland
     xclip
-    nitrogen
     wlr-randr
   ];
 

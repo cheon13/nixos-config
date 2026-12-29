@@ -10,22 +10,20 @@
   services.kmscon = {
     enable = true;
 
-    # Police monospace Adwaita (paquet adwaita-fonts), taille 16.
-    # La taille n'a pas d'option dédiée : on la fixe via extraConfig.
-    fonts = [
-      {
-        name = "Adwaita Mono";
-        package = pkgs.adwaita-fonts;
-      }
-    ];
-    extraConfig = ''
-      font-size=18
-    '';
+    # Police monospace Adwaita (paquet adwaita-fonts), taille 18.
+    # Depuis 26.11, config reprend directement les clés de kmscon.conf(5).
+    config = {
+      font-name = "Adwaita Mono";
+      font-size = 18;
+    };
 
     # Réutilise la disposition clavier de services.xserver.xkb,
     # c.-à-d. fr / ergol (voir modules/nixos/default.nix).
     useXkbConfig = true;
   };
+
+  # Depuis 26.11, la police de kmscon se déclare comme n'importe quelle police.
+  fonts.packages = [ pkgs.adwaita-fonts ];
 
   # ---------------------------------------------------------------------------
   # Console texte dédiée pour lancer dwl (Ctrl+Alt+F7)

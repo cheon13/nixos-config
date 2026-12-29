@@ -39,8 +39,6 @@
       profileExtra = ''
         # Fichier de configuration pour startx
         #
-        # Pour le fond d'écran
-        nitrogen --restore &
         # Pour donner le status dans la barre de DWM
         slstatus &
         # La ligne suivant n'est pas nécessaire parce que intercept-tools s'en occupe pour la Console, Wayland et X11

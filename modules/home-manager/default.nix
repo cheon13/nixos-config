@@ -36,9 +36,7 @@
     zathura
     pandoc
     #texlive.combined.scheme-small
-    (texlive.combine {
-      inherit (texlive) scheme-medium wrapfig capt-of listings beamer;
-    })
+    (texliveMedium.withPackages (ps: with ps; [ wrapfig capt-of listings beamer ]))
     slides
     lynx	
     tldr
