@@ -1,0 +1,16 @@
+# alacritty.toml — lié dans ~/.config/alacritty par modules/home-manager/terminaux.nix.
+# Alacritty recharge ce fichier à chaud dès qu'il est enregistré.
+# Référence : man 5 alacritty
+
+[window]
+opacity = 0.9
+decorations = "None"
+
+[font]
+size = 14.0
+
+[font.normal]
+family = "JetBrainsMono Nerd Font Mono"
+
+[bell]
+duration = 0

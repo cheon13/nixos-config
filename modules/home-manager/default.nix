@@ -10,6 +10,7 @@
       ./dwl.nix
       ./swaylock.nix
       ./emacs.nix
+      ./terminaux.nix
     ];
   home.username = "cheon";
   home.homeDirectory = "/home/cheon";
@@ -67,8 +68,6 @@
     libnotify
     imv
     brightnessctl
-    matugen # générateur de couleur pour le ricing d'applications automatique
-    pywalfox-native # pour appliquer les couleur de matugen (équivalent de pywal) à firefox
 
     networkmanagerapplet
     #hyprcursor
@@ -77,8 +76,6 @@
     qutebrowser
     nyxt
     geary # email client
-    alacritty
-    kitty
 
     # Applications de bureau
     iotas # application pour prendre des notes markdown et qui se synchronise avec nextcloud notes
@@ -156,69 +153,6 @@
       enable = true;
       enableBashIntegration = true;
   };
-
-  programs.kitty = {
-      enable = true;
-      font.name  = "JetBrainsMono Nerd Font Mono";
-      font.size = 14.0;
-      settings = {
-        background_opacity = 0.9;
-        enable_audio_bell = "no";
-        editor = "emacsclient -t -a emacs";  # aligné sur EDITOR (cf. modules/nixos/default.nix)
-        tab_bar_edge = "top";
-        tab_bar_style = "powerline";
-        hide_window_decorations = "yes";
-      };
-      keybindings = {
-        "ctrl+shift+¨" = "next_window";
-        "ctrl+shift+^" = "previous_window";
-        "ctrl+shift+enter" = "new_window_with_cwd";
-      };
-      #themeFile = "gruvbox-dark";
-      extraConfig = "include colors.conf";
-  };
-
-  programs.foot = {
-    enable = true;
-    settings = {
-	    main = {
-	      term = "foot";
-        font = "Adwaita Mono:size=14";
-        #font = "JetBrainsMono Nerd Font Mono:size=14";
-        include = "~/.config/foot/foot-colors.ini";
-        #include = "~/.config/foot/gruvbox.foot.ini";
-        resize-by-cells = "no"; # pour régler problème dans paperwm
-	    };
-      csd = {
-        preferred = "none";
-        #preferred = "server";
-        #hide-when-maximized = "yes";
-      };
-	   # colors = { 
-	   #   alpha = 0.9;
-	   #   # configuration gruvbox dark
-     #   background = "282828";
-     #   foreground = "ebdbb2";
-     #   regular0 = "282828";
-     #   regular1 = "cc241d";
-     #   regular2 = "98971a";
-     #   regular3 = "d79921";
-     #   regular4 = "458588";
-     #   regular5 = "b16286";
-     #   regular6 = "689d6a";
-     #   regular7 = "a89984";
-     #   bright0 = "928374";
-     #   bright1 = "fb4934";
-     #   bright2 = "b8bb26";
-     #   bright3 = "fabd2f";
-     #   bright4 = "83a598";
-     #   bright5 = "d3869b";
-     #   bright6 = "8ec07c";
-     #   bright7 = "ebdbb2";
-	   # };
-    };
-  };
-
 
   gtk = {
     enable = true;
