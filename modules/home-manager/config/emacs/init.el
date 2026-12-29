@@ -25,10 +25,17 @@
 (require 'use-package)
 (setq use-package-always-ensure t)   ; installe automatiquement si absent
 
-;;; Fichier de customizations séparé
-(setq custom-file (locate-user-emacs-file "custom.el"))
+;;; Fichier de customizations jetable
+;; Toute la configuration durable vit dans ce fichier : ce que Custom
+;; enregistre ne doit pas survivre au redémarrage d'Emacs. Le fichier n'est
+;; donc jamais chargé, et on l'efface au démarrage pour repartir à vide.
+;; XDG_RUNTIME_DIR (/run/user/<uid>) est en mémoire : rien ne traîne sur le
+;; disque, même si Emacs ne redémarre pas proprement.
+(setq custom-file
+      (expand-file-name "emacs-custom.el"
+                        (or (getenv "XDG_RUNTIME_DIR") temporary-file-directory)))
 (when (file-exists-p custom-file)
-  (load custom-file))
+  (delete-file custom-file))
 
 ;;; Accès rapide à index.org
 (defvar my/index-file "~/Documents/Cerveau/index.org")
