@@ -29,6 +29,16 @@
       inherit (pkgs.nextcloud34Packages.apps) notes;
     };
     extraAppsEnable = true;
+    settings = {
+      # Tâches lourdes quotidiennes la nuit. L'heure est en UTC :
+      # 7 h UTC = 2 h à Toronto (3 h à l'heure d'été).
+      maintenance_window_start = 7;
+      # Valide les numéros de téléphone saisis sans indicatif de pays.
+      default_phone_region = "CA";
+    };
+    # Le module fixe 8, et Nextcloud signale que le tampon est presque plein ;
+    # 23 est la valeur que donne en exemple la documentation du module.
+    phpOptions."opcache.interned_strings_buffer" = "23";
   };
 
   networking.firewall.allowedTCPPorts = [ 80 443 ];
