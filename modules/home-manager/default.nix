@@ -146,6 +146,8 @@
         cp = "cp -i";
         mkdir = "mkdir -p";
         ping = "ping -c 5";
+        e = ''emacsclient -c -a ""'';
+        et = ''emacsclient -t -a ""'';
       };
   };
 
