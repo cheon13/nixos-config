@@ -1,0 +1,117 @@
+#+TITLE: Autorité de certification locale (HTTPS de Nextcloud)
+
+* Principe
+
+Nextcloud, sur serveur, est servi en HTTPS à l'adresse =https://10.0.0.200=.
+Son certificat est signé par une petite autorité de certification à nous,
+que chaque appareil doit reconnaître.
+
+| Élément                          | Où il vit                                        | Durée                    |
+|----------------------------------+--------------------------------------------------+--------------------------|
+| Certificat de l'autorité         | =certificats/autorite-locale.crt= (public)        | 10 ans (jusqu'en 2036-12) |
+| Clé privée de l'autorité         | pass : =autorite-locale/cle-privee=               | —                        |
+| Certificat du serveur            | =certificats/serveur-nextcloud.crt= (public)      | 825 jours (jusqu'en 2029-04) |
+| Clé privée du serveur            | sops : =secrets/serveur/secrets.yaml=, ~nextcloud-tls-cle~ | —                |
+
+La clé de l'autorité n'est dans aucun fichier du dépôt ni sur aucun serveur :
+elle ne sert qu'à signer un nouveau certificat de serveur.
+
+L'autorité porte des contraintes de nom : elle ne peut certifier que
+=10.0.0.200= et =serveur.home.arpa= (nom réservé aux réseaux domestiques,
+RFC 8375). Même si sa clé fuyait, elle ne permettrait pas d'usurper un autre
+site sur les appareils qui lui font confiance.
+
+Le certificat du serveur dure 825 jours parce que c'est le maximum accepté
+par les appareils Apple, même pour une autorité privée.
+
+* Installer l'autorité sur un appareil
+
+Le fichier à installer est =certificats/autorite-locale.crt=.
+
+** Machines NixOS
+
+Rien à faire : ~security.pki.certificateFiles~ (=modules/nixos/default.nix=)
+l'ajoute au magasin du système. Firefox lit ce magasin sous NixOS.
+
+** Android
+
+Paramètres → Sécurité → Chiffrement et identifiants → Installer un
+certificat → Certificat CA. Le nom exact du menu varie selon le fabricant.
+Chrome et l'application Nextcloud acceptent les autorités ajoutées par
+l'utilisateur ; d'autres applications peuvent les refuser.
+
+** iPhone
+
+Ouvrir le fichier (par courriel ou AirDrop), puis Réglages → Profil
+téléchargé → Installer. Ensuite, Réglages → Général → Informations →
+Réglages des certificats : activer la confiance totale pour l'autorité.
+
+** Windows
+
+Double-cliquer sur le fichier → Installer le certificat → Ordinateur local →
+Placer tous les certificats dans le magasin suivant → Autorités de
+certification racines de confiance.
+
+* Renouveler le certificat du serveur
+
+À faire avant l'échéance (vérifier avec la commande ci-dessous), sur athena,
+dans un dossier temporaire neuf.
+
+#+begin_src bash
+openssl x509 -in ~/.dotfiles/certificats/serveur-nextcloud.crt -noout -enddate
+#+end_src
+
+#+begin_src bash
+D=$(mktemp -d); cd "$D"; umask 077
+pass show autorite-locale/cle-privee > ca.key
+cat > serveur.cnf <<'EOF'
+basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature
+extendedKeyUsage = serverAuth
+subjectAltName = IP:10.0.0.200
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+EOF
+sops -d --extract '["nextcloud-tls-cle"]' ~/.dotfiles/secrets/serveur/secrets.yaml > serveur.key
+openssl req -new -utf8 -key serveur.key -subj "/CN=Nextcloud de serveur" -out serveur.csr
+openssl x509 -req -in serveur.csr -CA ~/.dotfiles/certificats/autorite-locale.crt \
+  -CAkey ca.key -CAcreateserial -days 825 -extfile serveur.cnf \
+  -out ~/.dotfiles/certificats/serveur-nextcloud.crt
+openssl verify -CAfile ~/.dotfiles/certificats/autorite-locale.crt \
+  -verify_ip 10.0.0.200 ~/.dotfiles/certificats/serveur-nextcloud.crt
+cd ~; rm -r "$D"
+#+end_src
+
+La clé du serveur est réutilisée : seul le certificat change. Ensuite,
+construire et déployer serveur comme d'habitude.
+
+Le nom du sujet ne doit pas ressembler à un nom d'hôte (=10.0.0.200= serait
+refusé par les contraintes de nom) : l'adresse est dans le champ
+~subjectAltName~.
+
+* Renouveler l'autorité
+
+En 2036. Elle a été créée ainsi (2026-12-30) ; on refait la même chose,
+puis on signe un nouveau certificat de serveur comme ci-dessus, on remplace la
+clé dans pass (~pass insert -m -f autorite-locale/cle-privee < ca.key~) et on
+réinstalle l'autorité sur tous les appareils hors NixOS.
+
+#+begin_src bash
+D=$(mktemp -d); cd "$D"; umask 077
+cat > ca.cnf <<'EOF'
+[req]
+distinguished_name = dn
+prompt = no
+x509_extensions = v3_ca
+[dn]
+CN = Autorité locale de la maison
+[v3_ca]
+basicConstraints = critical, CA:TRUE, pathlen:0
+keyUsage = critical, keyCertSign, cRLSign
+nameConstraints = critical, permitted;IP:10.0.0.200/255.255.255.255, permitted;DNS:serveur.home.arpa
+subjectKeyIdentifier = hash
+EOF
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out ca.key
+openssl req -new -x509 -utf8 -key ca.key -config ca.cnf -days 3650 \
+  -out ~/.dotfiles/certificats/autorite-locale.crt
+#+end_src

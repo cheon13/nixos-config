@@ -48,6 +48,12 @@
     10.0.0.206 athena
   '';
 
+  # Autorité de certification locale : signe le certificat HTTPS de Nextcloud
+  # sur serveur. Ses contraintes de nom la limitent à 10.0.0.200 (et au nom
+  # réservé serveur.home.arpa) : elle ne peut certifier aucun autre site.
+  # Procédure et renouvellement : docs/autorite-locale.org.
+  security.pki.certificateFiles = [ ../../certificats/autorite-locale.crt ];
+
   # Setting environment Variables for all users
   #
   # SOURCE UNIQUE de l'éditeur par défaut pour toutes les machines.

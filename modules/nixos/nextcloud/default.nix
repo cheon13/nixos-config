@@ -17,7 +17,7 @@
 # L'ancien mot de passe a séjourné en clair dans ce dépôt public (commit
 # 5f1f8a6) : il doit être considéré comme compromis.
 
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   services.nextcloud = {
     enable = true;
@@ -39,6 +39,20 @@
     # Le module fixe 8, et Nextcloud signale que le tampon est presque plein ;
     # 23 est la valeur que donne en exemple la documentation du module.
     phpOptions."opcache.interned_strings_buffer" = "23";
+  };
+
+  # HTTPS par un certificat de l'autorité locale (docs/autorite-locale.org).
+  # Le port 80 reste ouvert : nginx y redirige vers HTTPS.
+  services.nextcloud.https = true;
+  services.nginx.virtualHosts.${config.services.nextcloud.hostName} = {
+    forceSSL = true;
+    sslCertificate = ../../../certificats/serveur-nextcloud.crt;
+    sslCertificateKey = config.sops.secrets.nextcloud-tls-cle.path;
+  };
+  sops.secrets.nextcloud-tls-cle = {
+    sopsFile = ../../../secrets/serveur/secrets.yaml;
+    owner = "nginx";
+    restartUnits = [ "nginx.service" ];
   };
 
   networking.firewall.allowedTCPPorts = [ 80 443 ];
