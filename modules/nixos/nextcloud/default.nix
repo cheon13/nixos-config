@@ -27,6 +27,19 @@
     database.createLocally = true;
     extraApps = {
       inherit (pkgs.nextcloud35Packages.apps) notes;
+      # Absente de nixpkgs : prise telle quelle dans l'App Store de Nextcloud.
+      # Exige HTTPS. Pour la mettre à jour, prendre la dernière version
+      # stable (pas « nightly », pas « lsr-81 ») compatible avec notre
+      # Nextcloud sur https://apps.nextcloud.com/apps/passwords, puis
+      #     nix store prefetch-file <url>
+      # pour obtenir le hash.
+      passwords = pkgs.fetchNextcloudApp {
+        appName = "passwords";
+        appVersion = "2026.11.20";
+        url = "https://git.mdns.eu/api/v4/projects/45/packages/generic/passwords/2026.11.0/passwords.tar.gz";
+        hash = "sha256-qewaY5uJ1pyCviP9vRwHilTkY9+Gc0kEVr01qWi+CCA=";
+        license = "agpl3Plus";
+      };
     };
     extraAppsEnable = true;
     settings = {

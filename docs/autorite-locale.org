@@ -6,12 +6,12 @@ Nextcloud, sur serveur, est servi en HTTPS à l'adresse =https://10.0.0.200=.
 Son certificat est signé par une petite autorité de certification à nous,
 que chaque appareil doit reconnaître.
 
-| Élément                          | Où il vit                                        | Durée                    |
-|----------------------------------+--------------------------------------------------+--------------------------|
-| Certificat de l'autorité         | =certificats/autorite-locale.crt= (public)        | 10 ans (jusqu'en 2036-12) |
-| Clé privée de l'autorité         | pass : =autorite-locale/cle-privee=               | —                        |
-| Certificat du serveur            | =certificats/serveur-nextcloud.crt= (public)      | 825 jours (jusqu'en 2029-04) |
-| Clé privée du serveur            | sops : =secrets/serveur/secrets.yaml=, ~nextcloud-tls-cle~ | —                |
+| Élément                  | Où il vit                                                  | Durée                        |
+|--------------------------+------------------------------------------------------------+------------------------------|
+| Certificat de l'autorité | =certificats/autorite-locale.crt= (public)                 | 10 ans (jusqu'en 2036-12)    |
+| Clé privée de l'autorité | pass : =autorite-locale/cle-privee=                        | —                            |
+| Certificat du serveur    | =certificats/serveur-nextcloud.crt= (public)               | 825 jours (jusqu'en 2029-04) |
+| Clé privée du serveur    | sops : =secrets/serveur/secrets.yaml=, ~nextcloud-tls-cle~ | —                            |
 
 La clé de l'autorité n'est dans aucun fichier du dépôt ni sur aucun serveur :
 elle ne sert qu'à signer un nouveau certificat de serveur.
