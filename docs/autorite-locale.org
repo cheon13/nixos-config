@@ -48,9 +48,28 @@ Réglages des certificats : activer la confiance totale pour l'autorité.
 
 ** Windows
 
-Double-cliquer sur le fichier → Installer le certificat → Ordinateur local →
-Placer tous les certificats dans le magasin suivant → Autorités de
-certification racines de confiance.
+Windows bloque le téléchargement des fichiers de certificat, et le
+double-clic peut ne rien faire. Ce qui a fonctionné (2026-12-30) :
+
+1. Recréer le fichier : coller le contenu de =certificats/autorite-locale.crt=
+   (lignes BEGIN et END comprises) dans le Bloc-notes, puis l'enregistrer en
+   =autorite-locale.cer= avec le type « Tous les fichiers (*.*) ».
+2. L'importer : =certlm.msc= (en administrateur) → Autorités de
+   certification racines de confiance → clic droit sur Certificats → Toutes
+   les tâches → Importer… → garder le magasin « Autorités de certification
+   racines de confiance ».
+3. Vérifier l'empreinte SHA-1 affichée :
+   =014D0B82 60B4199F DE950CA2 80118A4E 8A9CB67F=.
+
+En dernier recours, dans un terminal administrateur :
+
+#+begin_src bat
+certutil -addstore Root "%USERPROFILE%\Desktop\autorite-locale.cer"
+#+end_src
+
+Fermer et rouvrir le navigateur. Edge et Chrome lisent ce magasin ; si
+Firefox proteste, activer ~security.enterprise_roots.enabled~ dans
+=about:config=.
 
 * Renouveler le certificat du serveur
 
