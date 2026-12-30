@@ -21,12 +21,12 @@
 {
   services.nextcloud = {
     enable = true;
-    package = pkgs.nextcloud34;
+    package = pkgs.nextcloud35;
     hostName = "10.0.0.200";
     config.dbtype = "mysql";
     database.createLocally = true;
     extraApps = {
-      inherit (pkgs.nextcloud34Packages.apps) notes;
+      inherit (pkgs.nextcloud35Packages.apps) notes;
     };
     extraAppsEnable = true;
     settings = {
