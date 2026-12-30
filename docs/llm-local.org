@@ -1,0 +1,74 @@
+#+TITLE: Modèles de langage locaux (athena)
+#+OPTIONS: toc:nil num:nil
+
+=athena= sert deux modèles avec llama.cpp, sur le GPU intégré (Radeon 890M,
+Vulkan). Configuration : =modules/nixos/llm.nix=.
+
+| Nom            | Modèle                | Usage            |
+|----------------+-----------------------+------------------|
+| ~qwen4-code~   | Qwen4-35B-A3B         | codage           |
+| ~gemma4-texte~ | Gemma 4 26B-A4B (QAT) | analyse de texte |
+
+Un seul modèle est chargé à la fois : la requête choisit lequel, et passer de
+l'un à l'autre prend le temps d'un chargement. Après 15 minutes d'inactivité,
+la mémoire est libérée ; la requête suivante recharge le modèle.
+
+Mesures du 2026-12-30 (texte de 17 000 tokens environ) :
+
+| Modèle         | Lecture      | Écriture    | Mémoire GPU |
+|----------------+--------------+-------------+-------------|
+| ~qwen4-code~   | 310 tokens/s | 20 tokens/s | 29 Go       |
+| ~gemma4-texte~ | 500 tokens/s | 28 tokens/s | 18 Go       |
+
+* Télécharger les modèles
+
+Les fichiers (53 Go) ne sont pas gérés par Nix. À faire une fois, *avant*
+d'activer la configuration : le service refuse de démarrer si
+=~/.local/share/llm= n'existe pas.
+
+#+begin_src bash
+telecharger() { # dossier, dépôt Hugging Face, fichiers...
+  local d=~/.local/share/llm/$1 u=https://huggingface.co/$2/resolve/main f
+  shift 2; mkdir -p $d
+  for f in "$@"; do curl -fL -C - -o $d/$(basename $f) $u/$f; done
+}
+
+telecharger Qwen4-35B-A3B unsloth/Qwen4-35B-A3B-GGUF \
+  UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-0000{1,2}-of-00002.gguf mmproj-BF16.gguf
+telecharger gemma-4-26B-A4B unsloth/gemma-4-26B-A4B-it-qat-GGUF \
+  gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf mtp-gemma-4-26B-A4B-it.gguf mmproj-BF16.gguf
+#+end_src
+
+* Utiliser
+
+- Interface web : http://127.0.0.1:8080
+- API compatible OpenAI : =http://127.0.0.1:8080/v1=, sans clé.
+
+#+begin_src bash
+curl http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"model": "gemma4-texte", "messages": [{"role": "user", "content": "Bonjour"}]}'
+#+end_src
+
+* Coder avec OpenCode
+
+OpenCode est un agent de codage en terminal, semblable à Claude Code.
+Configuration : =modules/home-manager/opencode.nix=.
+
+#+begin_src bash
+cd ~/mon-projet
+opencode
+#+end_src
+
+- ~qwen4-code~ est le modèle par défaut ; =/models= permet d'en changer.
+- Il demande l'accord avant de modifier un fichier, de lancer une commande
+  (sauf ~git status~, ~git diff~ et ~git log~), d'aller sur le web ou de sortir
+  du dossier du projet.
+- Seuls les modèles locaux sont autorisés.
+- Il lit =AGENTS.md= ou, à défaut, =CLAUDE.md=.
+
+* Dépanner
+
+#+begin_src bash
+systemctl status llama-cpp
+journalctl -u llama-cpp -f
+#+end_src

@@ -7,6 +7,7 @@
     [
       ../../modules/home-manager
       ../../modules/home-manager/courriel.nix
+      ../../modules/home-manager/opencode.nix
     ];
 
   home.packages = with pkgs; [

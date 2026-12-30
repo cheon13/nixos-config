@@ -19,6 +19,7 @@
     ../../modules/nixos/courriel.nix
     ../../modules/nixos/jeux.nix
     ../../modules/nixos/dev-docs.nix
+    ../../modules/nixos/llm.nix
   ];
 
   # Créer l'entrée de session pour GDM
