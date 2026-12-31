@@ -1123,6 +1123,44 @@ retour de cette commande."
               ("M-n" . completion-preview-next-candidate)
               ("M-p" . completion-preview-prev-candidate)))
 
+;;; Modèles de langage locaux (gptel)
+;; Analyse et réécriture de texte par Gemma 4, servi par llama.cpp sur
+;; athena (modules/nixos/llm.nix) : rien ne quitte la machine. Le serveur
+;; n'écoute que sur athena, d'où le :if ; ce fichier est partagé par les
+;; autres machines. Utilisation : docs/llm-local.org.
+;;
+;; gptel envoie la région si elle est active, sinon le texte qui précède le
+;; curseur, et insère la réponse à la suite.
+
+(use-package gptel
+  :if (string= (system-name) "athena")
+  :bind (("C-c g g" . gptel)            ; tampon de discussion
+         ("C-c g e" . gptel-send)       ; envoyer la région ou le texte
+         ("C-c g r" . gptel-rewrite)    ; réécrire la région
+         ("C-c g a" . gptel-add)        ; joindre région ou tampon au contexte
+         ("C-c g m" . gptel-menu)       ; consigne, modèle, destination
+         ("C-c g k" . gptel-abort))     ; interrompre
+  :custom
+  (gptel-default-mode 'org-mode)
+  (gptel-include-reasoning nil)         ; ne garder que la réponse finale
+  (gptel-directives
+   '((default . "Tu es un assistant intégré à Emacs. Réponds en français, de façon concise.")
+     (résumé  . "Résume le texte fourni en français : l'idée centrale en une phrase, puis les points importants en liste. N'ajoute rien qui ne soit pas dans le texte.")
+     (analyse . "Analyse le texte fourni en français : thèse, arguments, présupposés, points faibles. Cite les passages sur lesquels tu t'appuies.")
+     (révision . "Corrige l'orthographe, la grammaire et la typographie du texte fourni, sans changer le style ni le sens. Réponds seulement avec le texte corrigé.")))
+  :config
+  (setq gptel-model 'gemma4-texte
+        gptel-backend
+        (gptel-make-openai "athena"
+          :protocol "http"
+          :host "127.0.0.1:8080"
+          :stream t
+          :key "aucune"                 ; llama.cpp n'en demande pas
+          :models '((gemma4-texte
+                     :capabilities (media)
+                     :mime-types ("image/jpeg" "image/png" "image/webp"))
+                    qwen4-code))))
+
 ;;; init.el ends here
 (put 'upcase-region 'disabled nil)
 (put 'downcase-region 'disabled nil)

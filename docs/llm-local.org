@@ -66,6 +66,24 @@ opencode
 - Seuls les modèles locaux sont autorisés.
 - Il lit =AGENTS.md= ou, à défaut, =CLAUDE.md=.
 
+* Analyser un texte dans Emacs (gptel)
+
+Configuration : section « Modèles de langage locaux » de
+=modules/home-manager/config/emacs/init.el=, active sur athena seulement.
+
+| Touche    | Action                                                  |
+|-----------+---------------------------------------------------------|
+| ~C-c g g~ | ouvrir un tampon de discussion (en Org)                 |
+| ~C-c g e~ | envoyer la région, ou le texte qui précède le curseur   |
+| ~C-c g r~ | réécrire la région                                      |
+| ~C-c g a~ | joindre la région ou le tampon au contexte              |
+| ~C-c g m~ | menu : consigne, modèle, destination de la réponse      |
+| ~C-c g k~ | interrompre la réponse                                  |
+
+Consignes prêtes dans le menu : ~résumé~, ~analyse~ et ~révision~. La
+réflexion du modèle n'est pas affichée : un délai avant le premier mot est
+normal.
+
 * Dépanner
 
 #+begin_src bash
